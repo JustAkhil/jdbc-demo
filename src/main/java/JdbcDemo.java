@@ -15,10 +15,10 @@ public class JdbcDemo {
 //            fetchDataFromDatabase(connection);
 //            updateDetails(connection,4,"Ashu","ashu@gmail.com");
 //            System.out.println("After Update");
-            System.out.println("Before delete");
+            System.out.println("Before Update");
             fetchDataFromDatabase(connection);
-            System.out.println("After Delete");
-            delete(connection,2);
+            System.out.println("After Update");
+            updateDetails(connection,3,"Neeraj","neeraj@gmail.com");
             fetchDataFromDatabase(connection);
         } catch (SQLException e) {
             e.printStackTrace();
@@ -54,9 +54,15 @@ public class JdbcDemo {
     }
 
     private  static  void updateDetails(Connection connection,int id,String name,String email){
-        String sql="update student set name = '"+name+"',email='"+email+"' where id='"+id+"'";
-        try (Statement statement=connection.createStatement()){
-            int row=statement.executeUpdate(sql);
+
+        // using prepare statement to avoid sql injection
+//        String sql="update student set name = '"+name+"',email='"+email+"' where id='"+id+"'";
+        String sql="update student set name = ?,email=? where id=?";
+        try (PreparedStatement preparedStatement=connection.prepareStatement(sql)){
+            preparedStatement.setString(1,name);
+            preparedStatement.setString(2,email);
+            preparedStatement.setInt(3,id);
+            int row=preparedStatement.executeUpdate();
             System.out.println("Updated : "+row);
 
         }catch (SQLException e){
